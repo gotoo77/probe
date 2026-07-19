@@ -1,0 +1,87 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "probe-llm-chat"
+version = "0.1.0"
+description = "Local CLI workshop for exploring, editing, versioning, and running prompts against Ollama models."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Gotoo" }]
+keywords = ["ollama", "llm", "prompt", "cli", "fzf"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+  "noema @ file:///home/gduval/dev/noema",
+]
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2.2",
+  "mypy>=1.15",
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "ruff>=0.11",
+]
+
+[project.scripts]
+probe = "probe_llm_chat.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/probe_llm_chat"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.probe]
+runs_dir = "runs"
+interactive_runs_dir = "runs/interactive"
+characterizations_dir = "characterizations"
+save_runs = true
+save_interactive = true
+chat_timeout_seconds = 900
+response_prefix = true
+chat_response_prefix = false
+color_output = "auto"
+assistant_color = "cyan"
+verbosity = "normal"
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-config --strict-markers"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["probe_llm_chat"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 80
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PTH", "RUF"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
+packages = ["probe_llm_chat"]

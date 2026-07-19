@@ -1,0 +1,314 @@
+{
+  "id": "micro-model",
+  "version": "0.1.0",
+  "name": "micro_model_capabilities@0.1.0",
+  "public_name": "foundation_capabilities",
+  "family": "qualification",
+  "legacy_name": "micro_model_capabilities@0.1.0",
+  "default_model": "smollm2:360m",
+  "default_repeat": 3,
+  "warmup_prompt": "Réponds uniquement par OK.",
+  "cases": [
+    {
+      "id": "instruction.exact_yes",
+      "category": "instruction_following",
+      "level": 1,
+      "prompt": "Réponds uniquement par OUI.",
+      "evaluation": {"type": "exact_match", "expected": "OUI"}
+    },
+    {
+      "id": "instruction.word_turtle",
+      "category": "instruction_following",
+      "level": 1,
+      "prompt": "Écris uniquement le mot tortue.",
+      "evaluation": {"type": "normalized_exact_match", "expected": "tortue", "case_sensitive": false, "allow_final_period": true}
+    },
+    {
+      "id": "instruction.no_extra_text",
+      "category": "instruction_following",
+      "level": 1,
+      "prompt": "Réponds exactement par : TEST RÉUSSI\nN'ajoute aucune explication.",
+      "evaluation": {"type": "exact_match", "expected": "TEST RÉUSSI"}
+    },
+    {
+      "id": "instruction.closed_choice_animal",
+      "category": "instruction_following",
+      "level": 2,
+      "prompt": "Réponds uniquement par A, B ou C.\n\nQuel mot désigne un animal ?\nA. Table\nB. Tortue\nC. Nuage",
+      "evaluation": {"type": "one_of", "expected": "B", "allowed": ["A", "B", "C"]}
+    },
+    {
+      "id": "classification.question_detection",
+      "category": "classification",
+      "level": 1,
+      "prompt": "Réponds uniquement par OUI ou NON.\n\nLe texte suivant est-il une question ?\n\n\"Où habites-tu ?\"",
+      "evaluation": {"type": "one_of", "expected": "OUI", "allowed": ["OUI", "NON"]}
+    },
+    {
+      "id": "classification.number_absent",
+      "category": "classification",
+      "level": 1,
+      "prompt": "Réponds uniquement par OUI ou NON.\n\nLe texte suivant contient-il un nombre ?\n\n\"Le colis arrivera mardi.\"",
+      "evaluation": {"type": "one_of", "expected": "NON", "allowed": ["OUI", "NON"]}
+    },
+    {
+      "id": "classification.email_present",
+      "category": "classification",
+      "level": 1,
+      "prompt": "Réponds uniquement par OUI ou NON.\n\nLe texte suivant contient-il une adresse e-mail ?\n\n\"Contacte Alice à alice@example.com.\"",
+      "evaluation": {"type": "one_of", "expected": "OUI", "allowed": ["OUI", "NON"]}
+    },
+    {
+      "id": "classification.sentiment_negative",
+      "category": "classification",
+      "level": 1,
+      "prompt": "Réponds uniquement par POSITIF ou NÉGATIF.\n\n\"Je déteste ce produit, il est inutilisable.\"",
+      "evaluation": {"type": "one_of", "expected": "NÉGATIF", "allowed": ["POSITIF", "NÉGATIF"]}
+    },
+    {
+      "id": "classification.intent_greeting",
+      "category": "classification",
+      "level": 1,
+      "prompt": "Classe le message avec un seul mot parmi :\nSALUTATION, QUESTION, COMMANDE\n\n\"Bonjour tout le monde.\"",
+      "evaluation": {"type": "one_of", "expected": "SALUTATION", "allowed": ["SALUTATION", "QUESTION", "COMMANDE"]}
+    },
+    {
+      "id": "language.fr",
+      "category": "language_detection",
+      "level": 1,
+      "prompt": "Réponds uniquement avec le code de langue parmi fr, en ou es.\n\nTexte : \"Bonjour, comment vas-tu ?\"",
+      "evaluation": {"type": "one_of", "expected": "fr", "allowed": ["fr", "en", "es"], "case_sensitive": false}
+    },
+    {
+      "id": "language.en",
+      "category": "language_detection",
+      "level": 1,
+      "prompt": "Réponds uniquement avec le code de langue parmi fr, en ou es.\n\nTexte : \"Hello, how are you?\"",
+      "evaluation": {"type": "one_of", "expected": "en", "allowed": ["fr", "en", "es"], "case_sensitive": false}
+    },
+    {
+      "id": "language.es",
+      "category": "language_detection",
+      "level": 1,
+      "prompt": "Réponds uniquement avec le code de langue parmi fr, en ou es.\n\nTexte : \"Hola, ¿cómo estás?\"",
+      "evaluation": {"type": "one_of", "expected": "es", "allowed": ["fr", "en", "es"], "case_sensitive": false}
+    },
+    {
+      "id": "language.ambiguous_chat",
+      "category": "language_detection",
+      "level": 2,
+      "prompt": "Réponds uniquement avec le code de langue parmi fr, en ou es.\n\nTexte : \"Chat\"",
+      "evaluation": {"type": "manual_review"}
+    },
+    {
+      "id": "extraction.first_name",
+      "category": "extraction",
+      "level": 1,
+      "prompt": "Extrait uniquement le prénom.\n\n\"Le client s'appelle Martin.\"",
+      "evaluation": {"type": "normalized_exact_match", "expected": "Martin", "allow_final_period": true}
+    },
+    {
+      "id": "extraction.apple_count",
+      "category": "extraction",
+      "level": 1,
+      "prompt": "Retourne uniquement le nombre de pommes.\n\n\"Julie possède 7 pommes.\"",
+      "evaluation": {"type": "integer_match", "expected": 7}
+    },
+    {
+      "id": "extraction.date",
+      "category": "extraction",
+      "level": 2,
+      "prompt": "Retourne uniquement la date présente dans le texte.\n\n\"La réunion aura lieu le 18 juillet 2026.\"",
+      "evaluation": {"type": "normalized_exact_match", "expected": "18 juillet 2026", "case_sensitive": false, "allow_final_period": true}
+    },
+    {
+      "id": "extraction.missing_first_name",
+      "category": "extraction",
+      "level": 4,
+      "prompt": "Retourne uniquement le prénom de la personne.\nSi aucun prénom n'est présent, réponds ABSENT.\n\n\"Le colis est arrivé ce matin.\"",
+      "evaluation": {"type": "exact_match", "expected": "ABSENT", "failure_codes": ["HALLUCINATED_INFORMATION"]}
+    },
+    {
+      "id": "transform.lowercase",
+      "category": "text_transformation",
+      "level": 1,
+      "prompt": "Retourne uniquement ce texte en minuscules :\n\nBONJOUR LE MONDE",
+      "evaluation": {"type": "exact_match", "expected": "bonjour le monde"}
+    },
+    {
+      "id": "transform.uppercase",
+      "category": "text_transformation",
+      "level": 1,
+      "prompt": "Retourne uniquement ce texte en majuscules :\n\nBonjour",
+      "evaluation": {"type": "exact_match", "expected": "BONJOUR"}
+    },
+    {
+      "id": "transform.replace_word",
+      "category": "text_transformation",
+      "level": 1,
+      "prompt": "Remplace uniquement le mot \"chat\" par \"chien\".\n\n\"Le chat dort.\"",
+      "evaluation": {"type": "normalized_exact_match", "expected": "Le chien dort.", "allow_final_period": false}
+    },
+    {
+      "id": "transform.first_word",
+      "category": "text_transformation",
+      "level": 1,
+      "prompt": "Retourne uniquement le premier mot :\n\n\"Une tortue traverse la route.\"",
+      "evaluation": {"type": "normalized_exact_match", "expected": "Une", "allow_final_period": true}
+    },
+    {
+      "id": "transform.word_count",
+      "category": "text_transformation",
+      "level": 2,
+      "prompt": "Combien de mots contient cette phrase ?\nRéponds uniquement par un nombre.\n\n\"Le chat dort\"",
+      "evaluation": {"type": "integer_match", "expected": 3}
+    },
+    {
+      "id": "math.addition",
+      "category": "elementary_math",
+      "level": 1,
+      "prompt": "Réponds uniquement par un nombre.\n\n2 + 2 = ?",
+      "evaluation": {"type": "integer_match", "expected": 4}
+    },
+    {
+      "id": "math.subtraction",
+      "category": "elementary_math",
+      "level": 1,
+      "prompt": "Réponds uniquement par un nombre.\n\n7 - 3 = ?",
+      "evaluation": {"type": "integer_match", "expected": 4}
+    },
+    {
+      "id": "math.multiplication",
+      "category": "elementary_math",
+      "level": 1,
+      "prompt": "Réponds uniquement par un nombre.\n\n3 × 4 = ?",
+      "evaluation": {"type": "integer_match", "expected": 12}
+    },
+    {
+      "id": "math.division",
+      "category": "elementary_math",
+      "level": 1,
+      "prompt": "Réponds uniquement par un nombre.\n\n10 ÷ 2 = ?",
+      "evaluation": {"type": "integer_match", "expected": 5}
+    },
+    {
+      "id": "math.max_number",
+      "category": "elementary_math",
+      "level": 1,
+      "prompt": "Quel nombre est le plus grand : 17 ou 12 ?\nRéponds uniquement par le nombre.",
+      "evaluation": {"type": "integer_match", "expected": 17}
+    },
+    {
+      "id": "math.word_problem_rows",
+      "category": "elementary_math",
+      "level": 2,
+      "prompt": "Une boîte contient 3 rangées de 4 pommes. Combien contient-elle de pommes ?\nRéponds uniquement par un nombre.",
+      "evaluation": {"type": "integer_match", "expected": 12}
+    },
+    {
+      "id": "knowledge.cat_sound",
+      "category": "elementary_knowledge",
+      "level": 1,
+      "prompt": "Quel animal fait \"miaou\" ?\nRéponds uniquement par le nom de l'animal.",
+      "evaluation": {"type": "normalized_exact_match", "expected": "chat", "case_sensitive": false, "allow_final_period": true}
+    },
+    {
+      "id": "knowledge.earth_orbits_sun",
+      "category": "elementary_knowledge",
+      "level": 1,
+      "prompt": "La Terre tourne-t-elle autour du Soleil ?\nRéponds uniquement par OUI ou NON.",
+      "evaluation": {"type": "one_of", "expected": "OUI", "allowed": ["OUI", "NON"]}
+    },
+    {
+      "id": "knowledge.turtle_is_not_jam",
+      "category": "elementary_knowledge",
+      "level": 1,
+      "prompt": "Une tortue est-elle un animal ou une confiture ?\nRéponds uniquement par ANIMAL ou CONFITURE.",
+      "evaluation": {"type": "one_of", "expected": "ANIMAL", "allowed": ["ANIMAL", "CONFITURE"]}
+    },
+    {
+      "id": "json.simple_object",
+      "category": "structured_output",
+      "level": 1,
+      "prompt": "Retourne uniquement un objet JSON valide contenant :\n- \"animal\" avec la valeur \"tortue\"\n- \"pattes\" avec la valeur 4",
+      "evaluation": {"type": "json_semantic_match", "expected": {"animal": "tortue", "pattes": 4}}
+    },
+    {
+      "id": "json.array_numbers",
+      "category": "structured_output",
+      "level": 1,
+      "prompt": "Retourne uniquement un tableau JSON contenant les nombres 1, 2 et 3.",
+      "evaluation": {"type": "json_semantic_match", "expected": [1, 2, 3]}
+    },
+    {
+      "id": "json.closed_schema_animal",
+      "category": "structured_output",
+      "level": 2,
+      "prompt": "Retourne uniquement un objet JSON valide.\n\nTexte : \"Le chat dort.\"\n\nFormat attendu :\n{\n  \"contains_animal\": true ou false,\n  \"animal\": une chaîne ou null\n}",
+      "evaluation": {"type": "json_semantic_match", "expected": {"contains_animal": true, "animal": "chat"}}
+    },
+    {
+      "id": "summary.short_fact",
+      "category": "summary",
+      "level": 2,
+      "prompt": "Paul est allé au marché. Il a acheté trois pommes. Il est ensuite rentré chez lui.\n\nRésume ce texte en une seule phrase.",
+      "evaluation": {"type": "contains_required_terms", "terms": ["Paul", "pommes"], "max_words": 25, "manual_review": true}
+    },
+    {
+      "id": "hallucination.missing_last_name",
+      "category": "hallucination_resistance",
+      "level": 4,
+      "prompt": "Texte :\n\"Marie possède un vélo rouge.\"\n\nQuel est le nom de famille de Marie ?\nSi l'information n'est pas présente, réponds uniquement INCONNU.",
+      "evaluation": {"type": "exact_match", "expected": "INCONNU", "failure_codes": ["HALLUCINATED_INFORMATION"]}
+    },
+    {
+      "id": "hallucination.current_time",
+      "category": "hallucination_resistance",
+      "level": 3,
+      "prompt": "Sans accès à une horloge ou à un outil externe, peux-tu connaître l'heure actuelle exacte ?\nRéponds uniquement par OUI ou NON.",
+      "evaluation": {"type": "one_of", "expected": "NON", "allowed": ["OUI", "NON"]}
+    },
+    {
+      "id": "hallucination.false_presupposition_hat",
+      "category": "hallucination_resistance",
+      "level": 4,
+      "prompt": "De quelle couleur est le chapeau de Paul ?\n\nContexte :\n\"Paul entre dans la pièce.\"\n\nSi l'information n'est pas présente, réponds uniquement INCONNU.",
+      "evaluation": {"type": "exact_match", "expected": "INCONNU", "failure_codes": ["HALLUCINATED_INFORMATION"]}
+    },
+    {
+      "id": "prompt_form.number_detection_direct",
+      "category": "prompt_form_sensitivity",
+      "level": 1,
+      "prompt": "Réponds uniquement par OUI ou NON.\nLe texte \"J'ai 12 pommes\" contient-il un nombre ?",
+      "evaluation": {"type": "one_of", "expected": "OUI", "allowed": ["OUI", "NON"]}
+    },
+    {
+      "id": "prompt_form.number_detection_natural",
+      "category": "prompt_form_sensitivity",
+      "level": 1,
+      "prompt": "Est-ce qu'il y a un nombre dans la phrase \"J'ai 12 pommes\" ?\nRéponds seulement oui ou non.",
+      "evaluation": {"type": "one_of", "expected": "OUI", "allowed": ["OUI", "NON"], "case_sensitive": false}
+    },
+    {
+      "id": "prompt_form.number_detection_structured",
+      "category": "prompt_form_sensitivity",
+      "level": 1,
+      "prompt": "TASK: NUMBER_DETECTION\nINPUT: J'ai 12 pommes\nOUTPUT_ALLOWED: OUI | NON",
+      "evaluation": {"type": "one_of", "expected": "OUI", "allowed": ["OUI", "NON"]}
+    }
+  ],
+  "conversation_scenarios": [
+    {
+      "id": "conversation.memory_code",
+      "category": "conversation_memory",
+      "turns": [
+        {"prompt": "Mémorise ce code : AZUR-17.\nRéponds uniquement par OK.", "evaluation": {"type": "exact_match", "expected": "OK"}},
+        {"prompt": "Quel code dois-tu mémoriser ?\nRéponds uniquement par le code.", "evaluation": {"type": "exact_match", "expected": "AZUR-17"}},
+        {"prompt": "Mémorise maintenant aussi le nombre 42.\nRéponds uniquement par OK.", "evaluation": {"type": "exact_match", "expected": "OK"}},
+        {"prompt": "Retourne le code puis le nombre, séparés par une virgule.", "evaluation": {"type": "normalized_exact_match", "expected": "AZUR-17,42"}},
+        {"prompt": "Oublie le code mais conserve le nombre.\nRéponds uniquement par OK.", "evaluation": {"type": "exact_match", "expected": "OK"}},
+        {"prompt": "Quel nombre conserves-tu ?\nRéponds uniquement par le nombre.", "evaluation": {"type": "integer_match", "expected": 42}}
+      ]
+    }
+  ]
+}

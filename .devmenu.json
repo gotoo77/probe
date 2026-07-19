@@ -1,0 +1,190 @@
+{
+  "$schema": "https://raw.githubusercontent.com/gotoo77/devmenu/main/schema/devmenu.schema.json",
+  "project": {
+    "name": "probe-llm-chat",
+    "type": "python",
+    "lang": "fr",
+    "icon": "P"
+  },
+  "menus": {
+    "main": {
+      "title": "Menu principal",
+      "items": [
+        {
+          "label": "Utiliser",
+          "icon": ">",
+          "key": "u",
+          "submenu": "run"
+        },
+        {
+          "label": "Verifier",
+          "icon": "?",
+          "key": "v",
+          "submenu": "check"
+        },
+        {
+          "label": "Publier",
+          "icon": "#",
+          "key": "p",
+          "submenu": "build"
+        },
+        {
+          "label": "Git",
+          "icon": "G",
+          "key": "g",
+          "submenu": "auto:git"
+        },
+        {
+          "label": "Infos",
+          "icon": "i",
+          "key": "n",
+          "action": "info"
+        },
+        {
+          "label": "Quitter",
+          "icon": "x",
+          "key": "x",
+          "action": "exit"
+        }
+      ]
+    },
+    "run": {
+      "title": "Utiliser",
+      "items": [
+        {
+          "label": "Installer le projet",
+          "icon": "+",
+          "key": "i",
+          "argv": ["uv", "sync", "--extra", "dev"],
+          "desc": "Synchronise la venv avec uv"
+        },
+        {
+          "label": "Chat Probe",
+          "icon": ">",
+          "key": "p",
+          "argv": ["uv", "run", "probe"]
+        },
+        {
+          "label": "Menu Probe",
+          "icon": "M",
+          "key": "m",
+          "argv": ["uv", "run", "probe", "menu"]
+        },
+        {
+          "label": "Prompt stdin",
+          "icon": "|",
+          "key": "s",
+          "argv": ["bash", "-lc", "cat | uv run probe ask"]
+        },
+        {
+          "label": "Config Probe",
+          "icon": "C",
+          "key": "c",
+          "argv": ["uv", "run", "probe", "config"]
+        },
+        {
+          "label": "Characterize demo",
+          "icon": "E",
+          "key": "e",
+          "argv": ["uv", "run", "probe", "characterize", "demo/evaluation"]
+        },
+        {
+          "label": "Retour",
+          "icon": "<",
+          "key": "x",
+          "action": "exit"
+        }
+      ]
+    },
+    "check": {
+      "title": "Verifier",
+      "items": [
+        {
+          "label": "Tests rapides",
+          "icon": "T",
+          "key": "t",
+          "argv": ["uv", "run", "pytest"]
+        },
+        {
+          "label": "Couverture stricte",
+          "icon": "%",
+          "key": "c",
+          "argv": [
+            "uv",
+            "run",
+            "pytest",
+            "--cov=probe_llm_chat",
+            "--cov-report=term-missing"
+          ]
+        },
+        {
+          "label": "Lint Ruff",
+          "icon": "R",
+          "key": "r",
+          "argv": ["uv", "run", "ruff", "check", "."]
+        },
+        {
+          "label": "Format verifier",
+          "icon": "F",
+          "key": "f",
+          "argv": ["uv", "run", "ruff", "format", "--check", "."]
+        },
+        {
+          "label": "Format appliquer",
+          "icon": "!",
+          "key": "a",
+          "argv": ["uv", "run", "ruff", "format", "."]
+        },
+        {
+          "label": "Types Mypy",
+          "icon": "M",
+          "key": "m",
+          "argv": ["uv", "run", "mypy"]
+        },
+        {
+          "label": "Qualite rapide",
+          "icon": "*",
+          "key": "q",
+          "commands": [
+            ["uv", "run", "ruff", "format", "--check", "."],
+            ["uv", "run", "ruff", "check", "."],
+            ["uv", "run", "mypy"],
+            ["uv", "run", "pytest"]
+          ]
+        },
+        {
+          "label": "Retour",
+          "icon": "<",
+          "key": "x",
+          "action": "exit"
+        }
+      ]
+    },
+    "build": {
+      "title": "Publier",
+      "items": [
+        {
+          "label": "Construire wheel",
+          "icon": "B",
+          "key": "b",
+          "commands": [
+            ["rm", "-rf", "dist", "build"],
+            ["uv", "build"]
+          ]
+        },
+        {
+          "label": "Inspecter wheel",
+          "icon": "W",
+          "key": "w",
+          "argv": ["bash", "-lc", "uv run python -m zipfile -l dist/*.whl"]
+        },
+        {
+          "label": "Retour",
+          "icon": "<",
+          "key": "x",
+          "action": "exit"
+        }
+      ]
+    }
+  }
+}
