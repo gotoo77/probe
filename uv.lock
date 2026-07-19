@@ -307,17 +307,7 @@ wheels = [
 [[package]]
 name = "noema"
 version = "0.1.0"
-source = { directory = "../noema" }
-
-[package.metadata]
-requires-dist = [
-    { name = "build", marker = "extra == 'dev'", specifier = ">=1.2.2" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.15" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.3" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=6.0" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.11" },
-]
-provides-extras = ["dev"]
+source = { git = "https://github.com/gotoo77/noema.git?rev=v0.1.0#85466c1e2d16d429f5f5e866a3981dbec3ff68a2" }
 
 [[package]]
 name = "packaging"
@@ -367,7 +357,7 @@ dev = [
 requires-dist = [
     { name = "build", marker = "extra == 'dev'", specifier = ">=1.2.2" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.15" },
-    { name = "noema", directory = "../noema" },
+    { name = "noema", git = "https://github.com/gotoo77/noema.git?rev=v0.1.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.3" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=6.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.11" },
