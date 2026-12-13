@@ -17,6 +17,7 @@ class RunResult:
     eval_count: int | None
     eval_duration_ns: int | None
     provider_observation: dict[str, Any] | None = None
+    reported_model: str | None = None
 
     @property
     def tokens_per_second(self) -> float | None:
@@ -78,6 +79,7 @@ def generate(
     except URLError as exc:
         raise RuntimeError(f"Impossible de joindre Ollama sur {host}: {exc}") from exc
 
+    reported_model = body.get("model")
     return RunResult(
         response=str(body.get("response", "")),
         model=str(body.get("model", model)),
@@ -85,11 +87,14 @@ def generate(
         eval_count=_optional_int(body.get("eval_count")),
         eval_duration_ns=_optional_int(body.get("eval_duration")),
         provider_observation=observe_generate_payload(body),
+        reported_model=(
+            reported_model if isinstance(reported_model, str) and reported_model else None
+        ),
     )
 
 
 def _optional_int(value: object) -> int | None:
-    return value if isinstance(value, int) else None
+    return value if type(value) is int and value >= 0 else None
 
 
 def observe_generate_payload(body: dict[str, Any]) -> dict[str, Any]:
