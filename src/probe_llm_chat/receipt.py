@@ -7,11 +7,33 @@ import math
 from datetime import UTC, datetime
 from http.client import HTTPConnection, HTTPException
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Literal
 
 from probe_llm_chat.ollama import RunResult
 
 _LIMIT = 1024 * 1024
+
+
+def latest_receipt_path() -> Path:
+    return Path.home() / ".noema-receipts" / "latest.json"
+
+
+def _publish_latest(path: Path, payload: str) -> None:
+    path.parent.mkdir(mode=0o700, exist_ok=True)
+    if path.parent.is_symlink() or path.is_symlink():
+        raise OSError("invalid receipt path")
+    temporary: Path | None = None
+    try:
+        with NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent, delete=False
+        ) as stream:
+            temporary = Path(stream.name)
+            stream.write(payload)
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def _nonnegative_int(value: object) -> int | None:
@@ -88,6 +110,7 @@ def write_receipt(
     ended_at: datetime,
     elapsed_s: float,
     failure: Literal["failed", "interrupted"] = "failed",
+    replace_latest: bool = False,
 ) -> None:
     complete = result is not None and (result.provider_observation or {}).get("done") is True
     model = result.reported_model if result is not None else None
@@ -116,6 +139,12 @@ def write_receipt(
         "placement_during_request": "unknown",
         "cause": "unknown",
     }
-    # Exclusive creation: never overwrite an existing file.
-    with path.open("x", encoding="utf-8") as stream:
-        stream.write(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+    payload = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    if replace_latest:
+        if path != latest_receipt_path():
+            raise OSError("invalid latest receipt path")
+        _publish_latest(path, payload)
+    else:
+        # Explicit exports retain exclusive creation.
+        with path.open("x", encoding="utf-8") as stream:
+            stream.write(payload)
