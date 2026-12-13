@@ -29,9 +29,10 @@ def _models_after() -> list[object]:
         if len(data) > _LIMIT:
             raise ValueError("response too large")
         body = json.loads(data)
-        if not isinstance(body, dict) or not isinstance(body.get("models"), list):
+        models = body.get("models") if isinstance(body, dict) else None
+        if not isinstance(models, list):
             raise ValueError("invalid response")
-        return body["models"]
+        return models
     finally:
         connection.close()
 
