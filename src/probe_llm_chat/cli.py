@@ -49,7 +49,7 @@ from probe_llm_chat.prompts import (
     prompt_body,
     render_choices,
 )
-from probe_llm_chat.receipt import write_receipt
+from probe_llm_chat.receipt import latest_receipt_path, write_receipt
 from probe_llm_chat.selectors import SelectionError, select_item
 
 ANSI_COLORS = {
@@ -110,7 +110,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Sauvegarder la sortie dans runs/",
     )
 
-    ask.add_argument("--receipt", type=Path, help="Reçu JSON local sans conversation")
+    receipts = ask.add_mutually_exclusive_group()
+    receipts.add_argument("--receipt", type=Path, help="Reçu JSON local sans conversation")
+    receipts.add_argument(
+        "--latest-receipt", action="store_true", help="Partager le dernier reçu avec NOEMA"
+    )
 
     chat = sub.add_parser("chat", help="Ouvrir une session de chat")
     chat.add_argument("--model", help="Modèle Ollama")
@@ -318,6 +322,7 @@ def command_ask(root: Path, config: ProbeConfig, args: argparse.Namespace) -> in
         prompt_label="stdin",
         prompt_name="stdin",
         receipt=args.receipt,
+        share_latest=args.latest_receipt,
     )
 
 
@@ -593,8 +598,11 @@ def run_text(
     prompt_label: str,
     prompt_name: str,
     receipt: Path | None = None,
+    share_latest: bool = False,
 ) -> int:
-    if receipt is not None:
+    if share_latest:
+        receipt = latest_receipt_path()
+    elif receipt is not None:
         receipt = receipt.expanduser()
         if receipt.exists() or receipt.is_symlink() or not receipt.parent.is_dir():
             raise RuntimeError("Reçu : le fichier doit être nouveau et son dossier doit exister.")
@@ -617,6 +625,7 @@ def run_text(
                     ended_at=ended_at,
                     elapsed_s=elapsed_s,
                     failure="interrupted" if isinstance(exc, KeyboardInterrupt) else "failed",
+                    replace_latest=share_latest,
                 )
             except OSError:
                 print("[probe] impossible d'écrire le reçu.", file=sys.stderr)
@@ -633,12 +642,16 @@ def run_text(
                 started_at=started_at,
                 ended_at=ended_at,
                 elapsed_s=elapsed_s,
+                replace_latest=share_latest,
             )
         except OSError:
             receipt_failed = True
             print("[probe] impossible d'écrire le reçu.", file=sys.stderr)
         else:
-            print(f"[probe] reçu : {receipt}", file=sys.stderr)
+            if share_latest:
+                print("[probe] dernier reçu partagé avec NOEMA.", file=sys.stderr)
+            else:
+                print(f"[probe] reçu : {receipt}", file=sys.stderr)
     print(format_model_response(result.response, result.model, config))
 
     saved_path: Path | None = None
@@ -1121,6 +1134,7 @@ def interactive(root: Path, config: ProbeConfig) -> int:
         verbose=False,
         runs_dir=config.interactive_runs_dir,
         receipt=None,
+        latest_receipt=False,
     )
     if action == "ask":
         return command_ask(root, interactive_config(config), namespace)
