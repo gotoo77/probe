@@ -95,9 +95,7 @@ def write_receipt(
     duration = (
         _nonnegative_int(result.eval_duration_ns) if complete and result is not None else None
     )
-    total = (
-        _nonnegative_int(result.total_duration_ns) if complete and result is not None else None
-    )
+    total = _nonnegative_int(result.total_duration_ns) if complete and result is not None else None
     status = failure if result is None else "complete" if complete else "incomplete"
     report = {
         "schema": "probe.execution-receipt.v1",
