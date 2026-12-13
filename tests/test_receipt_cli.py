@@ -29,7 +29,7 @@ def test_ask_receipt_is_opt_in_and_does_not_save_conversation(tmp_path: Path):
         patch("probe_llm_chat.receipt._models_after", return_value=[]) as get,
         patch.object(cli.sys, "stdin", io.StringIO("PRIVATE PROMPT")),
     ):
-        assert cli.main(args(tmp_path) + ["--receipt", str(receipt)]) == 0
+        assert cli.main([*args(tmp_path), "--receipt", str(receipt)]) == 0
     generate.assert_called_once()
     get.assert_called_once_with()
     body = receipt.read_text(encoding="utf-8")
@@ -54,7 +54,7 @@ def test_existing_path_rejected_before_inference(tmp_path: Path):
         patch.object(cli, "generate") as generate,
         patch.object(cli.sys, "stdin", io.StringIO("prompt")),
     ):
-        assert cli.main(args(tmp_path) + ["--receipt", str(receipt)]) == 1
+        assert cli.main([*args(tmp_path), "--receipt", str(receipt)]) == 1
     generate.assert_not_called()
     assert receipt.read_text(encoding="utf-8") == "original"
 
@@ -66,7 +66,7 @@ def test_failed_generation_can_produce_receipt(tmp_path: Path):
         patch("probe_llm_chat.receipt._models_after") as get,
         patch.object(cli.sys, "stdin", io.StringIO("PRIVATE PROMPT")),
     ):
-        assert cli.main(args(tmp_path) + ["--receipt", str(receipt)]) == 1
+        assert cli.main([*args(tmp_path), "--receipt", str(receipt)]) == 1
     generate.assert_called_once()
     get.assert_not_called()
     body = receipt.read_text(encoding="utf-8")
@@ -82,6 +82,6 @@ def test_interrupted_generation_can_produce_receipt(tmp_path: Path):
         patch.object(cli.sys, "stdin", io.StringIO("prompt")),
         pytest.raises(KeyboardInterrupt),
     ):
-        cli.main(args(tmp_path) + ["--receipt", str(receipt)])
+        cli.main([*args(tmp_path), "--receipt", str(receipt)])
     get.assert_not_called()
     assert json.loads(receipt.read_text(encoding="utf-8"))["request"]["status"] == "interrupted"
