@@ -1120,6 +1120,7 @@ def interactive(root: Path, config: ProbeConfig) -> int:
         save=None,
         verbose=False,
         runs_dir=config.interactive_runs_dir,
+        receipt=None,
     )
     if action == "ask":
         return command_ask(root, interactive_config(config), namespace)
