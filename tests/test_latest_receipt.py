@@ -46,9 +46,11 @@ def test_failed_replace_preserves_previous_receipt(tmp_path: Path):
     with patch(f"{MODULE}.latest_receipt_path", return_value=path):
         write_latest(path, "first")
         original = path.read_bytes()
-        with patch.object(Path, "replace", side_effect=OSError("locked")):
-            with pytest.raises(OSError):
-                write_latest(path, "second")
+        with (
+            patch.object(Path, "replace", side_effect=OSError("locked")),
+            pytest.raises(OSError),
+        ):
+            write_latest(path, "second")
     assert path.read_bytes() == original
     assert list(path.parent.iterdir()) == [path]
 
