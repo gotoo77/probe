@@ -49,6 +49,7 @@ from probe_llm_chat.prompts import (
     prompt_body,
     render_choices,
 )
+from probe_llm_chat.receipt import write_receipt
 from probe_llm_chat.selectors import SelectionError, select_item
 
 ANSI_COLORS = {
@@ -108,6 +109,8 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Sauvegarder la sortie dans runs/",
     )
+
+    ask.add_argument("--receipt", type=Path, help="Reçu JSON local sans conversation")
 
     chat = sub.add_parser("chat", help="Ouvrir une session de chat")
     chat.add_argument("--model", help="Modèle Ollama")
@@ -314,6 +317,7 @@ def command_ask(root: Path, config: ProbeConfig, args: argparse.Namespace) -> in
         config=config,
         prompt_label="stdin",
         prompt_name="stdin",
+        receipt=args.receipt,
     )
 
 
@@ -588,13 +592,53 @@ def run_text(
     config: ProbeConfig,
     prompt_label: str,
     prompt_name: str,
+    receipt: Path | None = None,
 ) -> int:
+    if receipt is not None:
+        receipt = receipt.expanduser()
+        if receipt.exists() or receipt.is_symlink() or not receipt.parent.is_dir():
+            raise RuntimeError("Reçu : le fichier doit être nouveau et son dossier doit exister.")
     full_text = append_input_file(text, input_path)
     options = {"temperature": temperature} if temperature is not None else None
     started_at = datetime.now().astimezone()
     start = time.perf_counter()
-    result = generate(model=model, prompt=full_text, options=options)
+    try:
+        result = generate(model=model, prompt=full_text, options=options)
+    except (RuntimeError, ValueError, OSError, KeyboardInterrupt) as exc:
+        elapsed_s = time.perf_counter() - start
+        ended_at = datetime.now().astimezone()
+        if receipt is not None:
+            try:
+                write_receipt(
+                    receipt,
+                    requested_model=model,
+                    result=None,
+                    started_at=started_at,
+                    ended_at=ended_at,
+                    elapsed_s=elapsed_s,
+                    failure="interrupted" if isinstance(exc, KeyboardInterrupt) else "failed",
+                )
+            except OSError:
+                print("[probe] impossible d'écrire le reçu.", file=sys.stderr)
+        raise
     elapsed_s = time.perf_counter() - start
+    ended_at = datetime.now().astimezone()
+    receipt_failed = False
+    if receipt is not None:
+        try:
+            write_receipt(
+                receipt,
+                requested_model=model,
+                result=result,
+                started_at=started_at,
+                ended_at=ended_at,
+                elapsed_s=elapsed_s,
+            )
+        except OSError:
+            receipt_failed = True
+            print("[probe] impossible d'écrire le reçu.", file=sys.stderr)
+        else:
+            print(f"[probe] reçu : {receipt}", file=sys.stderr)
     print(format_model_response(result.response, result.model, config))
 
     saved_path: Path | None = None
@@ -614,7 +658,7 @@ def run_text(
         elapsed_s=elapsed_s,
         saved_path=saved_path,
     )
-    return 0
+    return 1 if receipt_failed else 0
 
 
 def format_model_response(response: str, model: str, config: ProbeConfig) -> str:
