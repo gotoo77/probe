@@ -94,7 +94,7 @@ def generate(
 
 
 def _optional_int(value: object) -> int | None:
-    return value if type(value) is int and value >= 0 else None
+    return value if isinstance(value, int) else None
 
 
 def observe_generate_payload(body: dict[str, Any]) -> dict[str, Any]:
